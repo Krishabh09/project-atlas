@@ -1,0 +1,6 @@
+*
+!.gitignore
+!annotated.mp4
+!demo_input.mp4
+!tracks.jsonl
+!verification.json

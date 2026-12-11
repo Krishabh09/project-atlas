@@ -1,0 +1,78 @@
+{
+  "passed": true,
+  "geometry": {
+    "centroid_px": [
+      318.0,
+      227.0
+    ],
+    "centroid_norm": [
+      0.497653,
+      0.473904
+    ],
+    "bbox": [
+      252,
+      173,
+      133,
+      109
+    ],
+    "oriented_bbox": [
+      [
+        355.943,
+        282.027
+      ],
+      [
+        251.504,
+        220.217
+      ],
+      [
+        280.057,
+        171.973
+      ],
+      [
+        384.496,
+        233.783
+      ]
+    ],
+    "orientation_deg": 30.307,
+    "area_px": 6761,
+    "area_pct": 2.20085
+  },
+  "five_frames_while_grounder_waited_ms": 13.03,
+  "mock_http_adapter": "passed",
+  "integration": {
+    "frames_per_input": 112,
+    "video_transitions": [
+      "LOST",
+      "REACQUIRING",
+      "TRACKING",
+      "LOST",
+      "REACQUIRING",
+      "TRACKING"
+    ],
+    "directory_transitions": [
+      "LOST",
+      "REACQUIRING",
+      "TRACKING",
+      "LOST",
+      "REACQUIRING",
+      "TRACKING"
+    ],
+    "paced_video_wall_fps_including_io": 28.23,
+    "paced_directory_wall_fps_including_io": 28.97
+  },
+  "cpu_benchmark": {
+    "resolution": [
+      640,
+      480
+    ],
+    "frames": 300,
+    "opencv_threads": 2,
+    "wall_seconds": 0.6533,
+    "sustained_fps": 459.23,
+    "mean_frame_ms": 2.114,
+    "p95_frame_ms": 2.606,
+    "tracked_frames": 300,
+    "logical_cpu_count": 9,
+    "includes": "CPU frame generation and frame pipeline, excluding video decoding, overlay and disk I/O"
+  }
+}
