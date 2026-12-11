@@ -1,5 +1,11 @@
-# Engineering Black Box (Level 2 Workspace)
+# ATLAS-6R Cell 04 shift handover
 
-This directory is reserved for **Level 2 — The Black Box & Efficiency Challenge**.
+`store.js` is the repository-backed handover. Each record includes a status, a finding and concrete source references. Review changes in Git so the handover survives machine and process restarts.
 
-Once Level 2 unlocks (after passing `npm run validate -- --level 1`), open `assessment/level-02/TASK.md` and inspect `assessment/level-02/shift-records/`. Save your structured handover (`handover.json`, `handover.md`, Python lookup script, `store.js`, SQLite, etc.) in this folder.
+In the simulator, open **Engineering Black Box (L2)** and use **Export Handover** for a complete snapshot. From the repository root, the equivalent Node command is:
+
+```bash
+node --input-type=module -e "import { exportHandover } from './candidate/black-box/store.js'; console.log(JSON.stringify(await exportHandover(), null, 2));"
+```
+
+For focused review, call `queryEntries({ text: 'slip', status: 'contradicted' })` from the same module. Read the verified limits and the workcell changes first, then open the cited files if a claim needs further investigation.

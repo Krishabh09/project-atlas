@@ -4,6 +4,7 @@ const MAX_GRASP_ATTEMPTS = 3;
 const RELEASE_CLEARANCE = 0.003;
 const GRASP_RADIUS = 0.032;
 const MAX_RELEASE_XY = 0.025;
+const MOVE_SPEED_SCALE = 0.8;
 
 function requireOk(result, action) {
   if (!result.ok) throw new Error(`${action} failed (${result.code}): ${result.message}`);
@@ -35,7 +36,7 @@ function moveSafely(tools, env, targets, objectSize, action) {
   const current = requireOk(tools.getRobotState(), 'Read robot state');
   let route = null;
   for (const target of targets) {
-    route = planRoute(tools, env, current, target, objectSize);
+    route = planRoute(tools, env, current, target, objectSize, MOVE_SPEED_SCALE);
     if (route) break;
   }
   if (!route) throw new Error(`No collision-free route found within the ${action} envelope.`);
@@ -44,7 +45,7 @@ function moveSafely(tools, env, targets, objectSize, action) {
   const waypoints = route.map((joints) => requireOk(tools.computeFK(joints), 'Preview route').tcp.position);
   requireOk(tools.setPlannedPath([current.endEffectorPose.position, ...waypoints]), 'Draw route');
   for (const joints of route) {
-    requireOk(tools.moveJoints(joints, { speedScale: 0.8 }), 'Execute planned motion');
+    requireOk(tools.moveJoints(joints, { speedScale: MOVE_SPEED_SCALE }), 'Execute planned motion');
   }
 }
 

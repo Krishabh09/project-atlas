@@ -1,3 +1,5 @@
+import { computeJointMoveDuration, ROBOT_MODEL } from '../../packages/robot-model/index.js';
+
 function jointDistance(a, b) {
   return Math.hypot(...a.map((angle, axis) => angle - b[axis]));
 }
@@ -110,8 +112,31 @@ function searchRoadmap(tools, start, goals, waypoints, neighborCount) {
   return null;
 }
 
+// Pick the fastest subsequence of an already checked route, keeping its exact goal.
+function shortenRoute(tools, start, route, speedScale) {
+  const nodes = [start, ...route];
+  const costs = [0];
+  const parents = [-1];
+  for (let end = 1; end < nodes.length; end++) {
+    costs[end] = Infinity;
+    for (let from = end - 1; from >= 0; from--) {
+      const time = costs[from] + ROBOT_MODEL.timing.moveCommandOverhead
+        + computeJointMoveDuration(nodes[from], nodes[end], speedScale);
+      if (time >= costs[end]) continue;
+      // The roadmap already proved the consecutive edges. Check each proposed shortcut.
+      if (from !== end - 1 && !clearSegment(tools, nodes[from], nodes[end])) continue;
+      costs[end] = time;
+      parents[end] = from;
+    }
+  }
+
+  const shortened = [];
+  for (let index = nodes.length - 1; index > 0; index = parents[index]) shortened.push(nodes[index]);
+  return shortened.reverse();
+}
+
 /** Plan joint-interpolated motion using the same swept checker as moveJoints. */
-export function planRoute(tools, env, current, target, objectSize) {
+export function planRoute(tools, env, current, target, objectSize, speedScale) {
   const { joints: start, endEffectorPose: tcp } = current;
   const ik = tools.solveIK(target, { seedJoints: start });
   if (!ik.ok) return null;
@@ -130,8 +155,9 @@ export function planRoute(tools, env, current, target, objectSize) {
     tools, sceneWaypoints(env, tcp.position, target.position, clearance), env.workspace, target.yaw, start,
   )];
   const localRoute = searchRoadmap(tools, start, goals, nearby, 14);
-  if (localRoute) return localRoute;
+  if (localRoute) return shortenRoute(tools, start, localRoute, speedScale);
 
   const grid = waypointJoints(tools, workspaceWaypoints(env.workspace, 1.5 * clearance), env.workspace, target.yaw, start);
-  return searchRoadmap(tools, start, goals, [...nearby, ...grid], 20);
+  const route = searchRoadmap(tools, start, goals, [...nearby, ...grid], 20);
+  return route && shortenRoute(tools, start, route, speedScale);
 }
